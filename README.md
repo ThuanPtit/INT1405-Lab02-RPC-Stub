@@ -51,11 +51,11 @@ Cấu hình một chương trình RPC Client–Server Stub cơ bản hoặc th�
 
 ## 8. Công nghệ sử dụng
 
-| Thành phần | Công nghệ |
-|---|---|
-| Ngôn ngữ | Python 3 (đã kiểm thử với Python 3.11.16; yêu cầu ≥ 3.10 do dùng `X | Y` type hint) |
-| Thư viện | Chỉ thư viện chuẩn: `socket`, `struct`, `threading`, `itertools`, `unittest` |
-| Giao thức | TCP `127.0.0.1:8200`, frame `[4 byte độ dài big-endian][payload]`, giới hạn 1 MiB |
+| Thành phần | Công nghệ                                                                         |
+| ---------- | --------------------------------------------------------------------------------- | ------------- |
+| Ngôn ngữ   | Python 3 (đã kiểm thử với Python 3.11.16; yêu cầu ≥ 3.10 do dùng `X \| Y` type hint) |
+| Thư viện   | Chỉ thư viện chuẩn: `socket`, `struct`, `threading`, `itertools`, `unittest`      |
+| Giao thức  | TCP `127.0.0.1:8200`, frame `[4 byte độ dài big-endian][payload]`, giới hạn 1 MiB |
 
 **Kiến trúc RPC Stub:**
 
@@ -73,16 +73,16 @@ Client (rpc_client.py)                    Server (rpc_server.py)
 
 **Định dạng marshalling (thẻ kiểu):**
 
-| Thẻ | Kiểu | Ví dụ |
-|---|---|---|
-| `N` | None | `None` → `N` |
-| `T` / `F` | bool | `True` → `T` |
-| `i<số>;` | int | `42` → `i42;` |
-| `f<số>;` | float | `3.5` → `f3.5;` |
-| `s<dài>:<bytes>` | str UTF-8 (độ dài tính bằng byte) | `"hi"` → `s2:hi` |
-| `x<dài>:<bytes>` | bytes | `b"\x00\xff"` → `x2:` + 2 byte |
-| `l<số>:...` | list/tuple | `[1,"a"]` → `l2:i1;s1:a` |
-| `d<số>:...` | dict (khóa str) | `{"k":1}` → `d1:s1:ki1;` |
+| Thẻ              | Kiểu                              | Ví dụ                          |
+| ---------------- | --------------------------------- | ------------------------------ |
+| `N`              | None                              | `None` → `N`                   |
+| `T` / `F`        | bool                              | `True` → `T`                   |
+| `i<số>;`         | int                               | `42` → `i42;`                  |
+| `f<số>;`         | float                             | `3.5` → `f3.5;`                |
+| `s<dài>:<bytes>` | str UTF-8 (độ dài tính bằng byte) | `"hi"` → `s2:hi`               |
+| `x<dài>:<bytes>` | bytes                             | `b"\x00\xff"` → `x2:` + 2 byte |
+| `l<số>:...`      | list/tuple                        | `[1,"a"]` → `l2:i1;s1:a`       |
+| `d<số>:...`      | dict (khóa str)                   | `{"k":1}` → `d1:s1:ki1;`       |
 
 **Dịch vụ mẫu:** `add(a,b)`, `upper(text)`, `divide(a,b)` (chia 0 → lỗi), `stats(numbers)`, `join_names(names, sep)`.
 
@@ -127,12 +127,12 @@ python rpc_client.py --host 127.0.0.1 --port 8200
 
 **Lỗi thường gặp:**
 
-| Triệu chứng | Cách xử lý |
-|---|---|
-| `python: command not found` | Dùng `py` thay `python`, hoặc kích hoạt `.venv` của môn |
-| `ConnectionRefusedError` khi chạy `rpc_client.py` riêng | Chưa chạy `rpc_server.py` hoặc khác `--port` |
-| `OSError: [WinError 10048]` port 8200 bận | Đổi `--port 8201` ở cả server và client |
-| Lỗi hiển thị tiếng Việt trên PowerShell cũ | `chcp 65001` rồi chạy lại |
+| Triệu chứng                                             | Cách xử lý                                              |
+| ------------------------------------------------------- | ------------------------------------------------------- |
+| `python: command not found`                             | Dùng `py` thay `python`, hoặc kích hoạt `.venv` của môn |
+| `ConnectionRefusedError` khi chạy `rpc_client.py` riêng | Chưa chạy `rpc_server.py` hoặc khác `--port`            |
+| `OSError: [WinError 10048]` port 8200 bận               | Đổi `--port 8201` ở cả server và client                 |
+| Lỗi hiển thị tiếng Việt trên PowerShell cũ              | `chcp 65001` rồi chạy lại                               |
 
 ## 11. Kết quả thực thi và ảnh chụp màn hình
 
@@ -153,40 +153,3 @@ OK
 ```
 
 Toàn bộ log TX/RX (`[CLIENT] TX id=.. | CALL .. | marshalled N bytes`, `[SKELETON] RX/TX ...`) nằm trong `trace_output.log`; kết quả test nằm trong `test_output.log`.
-
-### Ảnh chụp màn hình
-
-> **Chưa có ảnh thực tế trong repo.** Cần tự chụp rồi lưu vào `screenshots/`; sau đó thay ghi chú bằng `![mô tả](screenshots/tên-ảnh.png)`.
-
-| Tệp cần chụp | Nội dung bắt buộc phải thấy |
-|---|---|
-| `screenshots/rpc-execution.png` | Terminal chạy `python run_demo.py`: thấy phần marshal mẫu và các lời gọi RPC kèm kết quả (`add -> 42`, `upper`, `stats`, `RemoteError`) |
-| `screenshots/rpc-trace-log.png` | Đoạn `trace_output.log` (hoặc cửa sổ server/client 2 terminal) thấy log TX/RX và `unmarshalled ... bytes` |
-| `screenshots/unit-test.png` | Kết quả `python test_rpc_stub.py` → `Ran 12 tests ... OK` |
-
-## 12. Sản phẩm cần nộp
-
-| Tệp | Vai trò |
-|---|---|
-| `rpc_stub.py` | Marshalling/unmarshalling, đóng khung TCP 4-byte, `ClientStub`, `ServerSkeleton` (đa luồng, chặn frame > 1 MiB, trả lỗi framing) |
-| `rpc_server.py` | Server RPC + 5 dịch vụ mẫu |
-| `rpc_client.py` | Client RPC + các lời gọi mẫu |
-| `run_demo.py` | Demo 1 lệnh (server thread nền + client), Tee log ra console + `trace_output.log` |
-| `test_rpc_stub.py` | 12 unit/integration tests |
-| `trace_output.log`, `test_output.log` | Minh chứng lần chạy |
-| `DESIGN_REPORT.md` | Báo cáo thiết kế + tóm tắt kiểm thử ngắn |
-| `run_demo.bat` | Chạy nhanh trên Windows |
-| `screenshots/` | Ảnh minh chứng (cần bổ sung) |
-
-## 13. Tiêu chí đánh giá
-
-| Tiêu chí | Trọng số | Bằng chứng |
-|---|---:|---|
-| RPC Stub / DNS Zone Configuration | 40% | `rpc_stub.py` (marshal, frame, ClientStub/ServerSkeleton), `rpc_server.py`, `rpc_client.py` |
-| Resolution & Query Trace Verification | 40% | `trace_output.log` (log TX/RX từng lời gọi), `test_rpc_stub.py` 12 test |
-| Short Lab Summary | 20% | Mục 11 + `DESIGN_REPORT.md` + `README.md` |
-
-## 14. Ghi chú về tính khớp giữa đề và bài làm
-
-- Đề cho phép chọn RPC **hoặc** DNS; bài này làm **RPC Stub** (không làm DNS Zone vì máy Windows không có BIND/`dig` sẵn). Phần DNS vì vậy không có trong repo — không chấm/không yêu cầu chụp.
-- Đã kiểm thử: `python run_demo.py` (exit 0) và `python test_rpc_stub.py` (12/12 OK) ngày 30/12/2026.
