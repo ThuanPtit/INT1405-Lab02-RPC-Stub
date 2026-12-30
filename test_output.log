@@ -1,0 +1,100 @@
+test_byte_du_bi_tu_choi (__main__.TestMarshalling.test_byte_du_bi_tu_choi) ... ok
+test_du_lieu_cat_bi_tu_choi (__main__.TestMarshalling.test_du_lieu_cat_bi_tu_choi) ... ok
+test_kiem_tra_vi_tri_ket_thuc (__main__.TestMarshalling.test_kiem_tra_vi_tri_ket_thuc) ... ok
+test_roundtrip_nhieu_kieu (__main__.TestMarshalling.test_roundtrip_nhieu_kieu) ... ok
+test_the_kieu_sai_bi_tu_choi (__main__.TestMarshalling.test_the_kieu_sai_bi_tu_choi) ... ok
+test_unicode_theo_do_dai_byte (__main__.TestMarshalling.test_unicode_theo_do_dai_byte) ... ok
+[SKELETON] lắng nghe tại 127.0.0.1:54458
+test_frame_qua_lon_server_bao_loi_va_van_song (__main__.TestRpcOverSocket.test_frame_qua_lon_server_bao_loi_va_van_song)
+Frame > 1 MiB: skeleton gửi lỗi rồi đóng kết nối; server vẫn phục vụ tiếp. ... [SERVER] kết nối mới từ 127.0.0.1:54459
+[SKELETON] frame lỗi: frame 1048577 byte vượt giới hạn 1048576 -> gửi lỗi và đóng kết nối
+[SERVER] đóng kết nối 127.0.0.1:54459
+[SERVER] kết nối mới từ 127.0.0.1:54460
+[CLIENT-STUB] TX id=1 | CALL add(2, 3) | marshalled 56 bytes
+[SKELETON] RX id=1 | unmarshalled 56 bytes | method=add args=[2, 3]
+[SERVER] id=1 exec add(2, 3) -> 5
+[SKELETON] TX id=1 | ok=True | marshalled 29 bytes
+[CLIENT-STUB] RX id=1 | unmarshalled 29 bytes | result=5
+ok
+test_goi_ham_co_ban (__main__.TestRpcOverSocket.test_goi_ham_co_ban) ... [SERVER] đóng kết nối 127.0.0.1:54460
+[CLIENT-STUB] TX id=1 | CALL add(17, 25) | marshalled 58 bytes
+[SERVER] kết nối mới từ 127.0.0.1:54461
+[SKELETON] RX id=1 | unmarshalled 58 bytes | method=add args=[17, 25]
+[SERVER] id=1 exec add(17, 25) -> 42
+[SKELETON] TX id=1 | ok=True | marshalled 30 bytes
+[CLIENT-STUB] RX id=1 | unmarshalled 30 bytes | result=42
+[CLIENT-STUB] TX id=2 | CALL upper('xin chào') | marshalled 64 bytes
+[SKELETON] RX id=2 | unmarshalled 64 bytes | method=upper args=['xin chào']
+[SERVER] id=2 exec upper('xin chào') -> 'XIN CHÀO'
+[SKELETON] TX id=2 | ok=True | marshalled 38 bytes
+[CLIENT-STUB] RX id=2 | unmarshalled 38 bytes | result='XIN CHÀO'
+[CLIENT-STUB] TX id=3 | CALL stats([4, 8, 15, 16, 23, 42]) | marshalled 77 bytes
+[SKELETON] RX id=3 | unmarshalled 77 bytes | method=stats args=[[4, 8, 15, 16, 23, 42]]
+[SERVER] id=3 exec stats([4, 8, 15, 16, 23, 42]) -> {'count': 6, 'sum': 108, 'min': 4, 'max': 42, 'mean': 18.0}
+[SKELETON] TX id=3 | ok=True | marshalled 83 bytes
+[CLIENT-STUB] RX id=3 | unmarshalled 83 bytes | result={'count': 6, 'sum': 108, 'min': 4, 'max': 42, 'mean': 18.0}
+ok
+test_ham_khong_ton_tai (__main__.TestRpcOverSocket.test_ham_khong_ton_tai) ... [SERVER] đóng kết nối 127.0.0.1:54461
+[CLIENT-STUB] TX id=1 | CALL khong_co(1) | marshalled 58 bytes
+[SERVER] kết nối mới từ 127.0.0.1:54462
+[SKELETON] RX id=1 | unmarshalled 58 bytes | method=khong_co args=[1]
+[SERVER] id=1 method 'khong_co' không tồn tại
+[SKELETON] TX id=1 | ok=False | marshalled 53 bytes
+[CLIENT-STUB] RX id=1 | unmarshalled 53 bytes | error='unknown_method: khong_co'
+ok
+test_loi_nghiep_vu_tra_ve_remote_error (__main__.TestRpcOverSocket.test_loi_nghiep_vu_tra_ve_remote_error) ... [SERVER] đóng kết nối 127.0.0.1:54462
+[CLIENT-STUB] TX id=1 | CALL divide(10, 0) | marshalled 60 bytes
+[SERVER] kết nối mới từ 127.0.0.1:54463
+[SKELETON] RX id=1 | unmarshalled 60 bytes | method=divide args=[10, 0]
+[SERVER] id=1 exec divide lỗi -> ValueError: chia cho 0
+[SKELETON] TX id=1 | ok=False | marshalled 51 bytes
+[CLIENT-STUB] RX id=1 | unmarshalled 51 bytes | error='ValueError: chia cho 0'
+[CLIENT-STUB] TX id=2 | CALL add(1, 2) | marshalled 56 bytes
+[SKELETON] RX id=2 | unmarshalled 56 bytes | method=add args=[1, 2]
+[SERVER] id=2 exec add(1, 2) -> 3
+[SKELETON] TX id=2 | ok=True | marshalled 29 bytes
+[CLIENT-STUB] RX id=2 | unmarshalled 29 bytes | result=3
+ok
+test_nhieu_client_dong_thoi (__main__.TestRpcOverSocket.test_nhieu_client_dong_thoi) ... [SERVER] đóng kết nối 127.0.0.1:54463
+[CLIENT-STUB] TX id=1 | CALL add(1, 100) | marshalled 58 bytes
+[CLIENT-STUB] TX id=1 | CALL add(0, 100) | marshalled 58 bytes
+[CLIENT-STUB] TX id=1 | CALL add(3, 100) | marshalled 58 bytes
+[SERVER] kết nối mới từ 127.0.0.1:54465
+[SKELETON] RX id=1 | unmarshalled 58 bytes | method=add args=[1, 100]
+[SERVER] id=1 exec add(1, 100) -> 101
+[SKELETON] TX id=1 | ok=True | marshalled 31 bytes
+[SERVER] kết nối mới từ 127.0.0.1:54464
+[SKELETON] RX id=1 | unmarshalled 58 bytes | method=add args=[0, 100]
+[SERVER] id=1 exec add(0, 100) -> 100
+[SKELETON] TX id=1 | ok=True | marshalled 31 bytes
+[CLIENT-STUB] TX id=1 | CALL add(2, 100) | marshalled 58 bytes
+[CLIENT-STUB] TX id=1 | CALL add(4, 100) | marshalled 58 bytes
+[CLIENT-STUB] RX id=1 | unmarshalled 31 bytes | result=101
+[CLIENT-STUB] RX id=1 | unmarshalled 31 bytes | result=100
+[SERVER] đóng kết nối 127.0.0.1:54464
+[SERVER] kết nối mới từ 127.0.0.1:54466
+[SKELETON] RX id=1 | unmarshalled 58 bytes | method=add args=[3, 100]
+[SERVER] id=1 exec add(3, 100) -> 103
+[SKELETON] TX id=1 | ok=True | marshalled 31 bytes
+[SERVER] đóng kết nối 127.0.0.1:54465
+[CLIENT-STUB] RX id=1 | unmarshalled 31 bytes | result=103
+[SERVER] đóng kết nối 127.0.0.1:54466
+[SERVER] kết nối mới từ 127.0.0.1:54467
+[SKELETON] RX id=1 | unmarshalled 58 bytes | method=add args=[2, 100]
+[SERVER] id=1 exec add(2, 100) -> 102
+[SKELETON] TX id=1 | ok=True | marshalled 31 bytes
+[SERVER] kết nối mới từ 127.0.0.1:54468
+[CLIENT-STUB] RX id=1 | unmarshalled 31 bytes | result=102
+[SKELETON] RX id=1 | unmarshalled 58 bytes | method=add args=[4, 100]
+[SERVER] id=1 exec add(4, 100) -> 104
+[SKELETON] TX id=1 | ok=True | marshalled 31 bytes
+[SERVER] đóng kết nối 127.0.0.1:54467
+[CLIENT-STUB] RX id=1 | unmarshalled 31 bytes | result=104
+[SERVER] đóng kết nối 127.0.0.1:54468
+ok
+test_send_frame_qua_lon_bi_chan_o_client (__main__.TestRpcOverSocket.test_send_frame_qua_lon_bi_chan_o_client) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.059s
+
+OK

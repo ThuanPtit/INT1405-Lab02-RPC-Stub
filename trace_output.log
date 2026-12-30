@@ -1,0 +1,89 @@
+==============================================================================
+  LAB 02 - RPC STUB CÓ MARSHALLING (TCP SOCKET, PYTHON THUẦN)
+==============================================================================
+Kiến trúc: Client --[TCP frame]--> ServerSkeleton --dispatch--> hàm dịch vụ
+Marshalling: mỗi giá trị có thẻ kiểu (i, f, s, x, l, d, T, F, N).
+
+==============================================================================
+  PHẦN 1: MINH HỌA MARSHALLING
+==============================================================================
+Ví dụ marshalling (giá trị -> bytes -> giá trị):
+  int        42                             -> b'i42;' (4 bytes)
+  float      3.5                            -> b'f3.5;' (5 bytes)
+  bool       True                           -> b'T' (1 bytes)
+  None       None                           -> b'N' (1 bytes)
+  str UTF-8  'xin chào'                     -> b's9:xin ch\xc3\xa0o' (12 bytes)
+  list       [1, 'hai', False]              -> b'l3:i1;s3:haiF' (13 bytes)
+  dict       {'id': 7, 'items': ['a', 'b']} -> b'd2:s2:idi7;s5:itemsl2:s1:as1:b' (30 bytes)
+[SKELETON] lắng nghe tại 127.0.0.1:50352
+
+[DEMO] Server skeleton đang lắng nghe tại 127.0.0.1:50352
+
+==============================================================================
+  PHẦN 2: CÁC LỜI GỌI RPC QUA SOCKET
+==============================================================================
+
+--- 1. Lời gọi RPC cơ bản (tham số int) ---
+[CLIENT-STUB] TX id=1 | CALL add(17, 25) | marshalled 58 bytes
+[SERVER] kết nối mới từ 127.0.0.1:50353
+[SKELETON] RX id=1 | unmarshalled 58 bytes | method=add args=[17, 25]
+[SERVER] id=1 exec add(17, 25) -> 42
+[SKELETON] TX id=1 | ok=True | marshalled 30 bytes
+[CLIENT-STUB] RX id=1 | unmarshalled 30 bytes | result=42
+[CLIENT] add(17, 25)       -> 42
+[CLIENT-STUB] TX id=2 | CALL add(-4, 10) | marshalled 58 bytes
+[SKELETON] RX id=2 | unmarshalled 58 bytes | method=add args=[-4, 10]
+[SERVER] id=2 exec add(-4, 10) -> 6
+[SKELETON] TX id=2 | ok=True | marshalled 29 bytes
+[CLIENT-STUB] RX id=2 | unmarshalled 29 bytes | result=6
+[CLIENT] add(-4, 10)       -> 6
+
+--- 2. Chuỗi UTF-8 (độ dài tính bằng byte) ---
+[CLIENT-STUB] TX id=3 | CALL upper('xin chào') | marshalled 64 bytes
+[SKELETON] RX id=3 | unmarshalled 64 bytes | method=upper args=['xin chào']
+[SERVER] id=3 exec upper('xin chào') -> 'XIN CHÀO'
+[SKELETON] TX id=3 | ok=True | marshalled 38 bytes
+[CLIENT-STUB] RX id=3 | unmarshalled 38 bytes | result='XIN CHÀO'
+[CLIENT] upper('xin chào') -> XIN CHÀO
+[CLIENT-STUB] TX id=4 | CALL join_names(['An', 'Bình', 'Chi'], ' | ') | marshalled 86 bytes
+[SKELETON] RX id=4 | unmarshalled 86 bytes | method=join_names args=[['An', 'Bình', 'Chi'], ' | ']
+[SERVER] id=4 exec join_names(['An', 'Bình', 'Chi'], ' | ') -> 'An | Bình | Chi'
+[SKELETON] TX id=4 | ok=True | marshalled 46 bytes
+[CLIENT-STUB] RX id=4 | unmarshalled 46 bytes | result='An | Bình | Chi'
+[CLIENT] join_names([...]) -> An | Bình | Chi
+
+--- 3. Tham số và kết quả phức hợp (list, dict) ---
+[CLIENT-STUB] TX id=5 | CALL stats([4, 8, 15, 16, 23, 42]) | marshalled 77 bytes
+[SKELETON] RX id=5 | unmarshalled 77 bytes | method=stats args=[[4, 8, 15, 16, 23, 42]]
+[SERVER] id=5 exec stats([4, 8, 15, 16, 23, 42]) -> {'count': 6, 'sum': 108, 'min': 4, 'max': 42, 'mean': 18.0}
+[SKELETON] TX id=5 | ok=True | marshalled 83 bytes
+[CLIENT-STUB] RX id=5 | unmarshalled 83 bytes | result={'count': 6, 'sum': 108, 'min': 4, 'max': 42, 'mean': 18.0}
+[CLIENT] stats([4, 8, 15, 16, 23, 42]) -> {'count': 6, 'sum': 108, 'min': 4, 'max': 42, 'mean': 18.0}
+
+--- 4. Lỗi nghiệp vụ phía server được marshalling về client ---
+[CLIENT-STUB] TX id=6 | CALL divide(10, 0) | marshalled 60 bytes
+[SKELETON] RX id=6 | unmarshalled 60 bytes | method=divide args=[10, 0]
+[SERVER] id=6 exec divide lỗi -> ValueError: chia cho 0
+[SKELETON] TX id=6 | ok=False | marshalled 51 bytes
+[CLIENT-STUB] RX id=6 | unmarshalled 51 bytes | error='ValueError: chia cho 0'
+[CLIENT] RemoteError: ValueError: chia cho 0
+
+--- 5. Gọi hàm không tồn tại ---
+[CLIENT-STUB] TX id=7 | CALL missing_method(1) | marshalled 65 bytes
+[SKELETON] RX id=7 | unmarshalled 65 bytes | method=missing_method args=[1]
+[SERVER] id=7 method 'missing_method' không tồn tại
+[SKELETON] TX id=7 | ok=False | marshalled 59 bytes
+[CLIENT-STUB] RX id=7 | unmarshalled 59 bytes | error='unknown_method: missing_method'
+[CLIENT] RemoteError: unknown_method: missing_method
+
+==============================================================================[SERVER] đóng kết nối 127.0.0.1:50353
+  PHẦN 3: KẾT LUẬN
+==============================================================================
+1. ClientStub marshall tên hàm + tham số thành bytes trước khi gửi.
+
+2. ServerSkeleton unmarshall yêu cầu, dispatch tới hàm, marshall kết quả trả về.
+3. Lỗi nghiệp vụ (chia cho 0) và hàm không tồn tại được trả về dưới dạng
+   RemoteError, không làm sập kết nối.
+4. Chuỗi UTF-8 được mã hóa theo độ dài byte nên tiếng Việt không bị lỗi.
+
+[HOÀN TẤT] Đã lưu log vào trace_output.log
