@@ -136,7 +136,13 @@ python rpc_client.py --host 127.0.0.1 --port 8200
 
 ## 11. Kết quả thực thi và ảnh chụp màn hình
 
-Kết quả thật ngày 30/12/2026:
+Chương trình đã chạy thật trên máy (Python 3.11, Windows 11), ảnh chụp nằm trong `screenshots/`:
+
+| Ảnh | Chạy lệnh gì | Kết quả thấy trong ảnh | File sinh ra |
+| --- | --- | --- | --- |
+| `screenshots/run_demo.png` | `python run_demo.py` | `LAB 02 – RPC STUB CÓ MARSHALLING (TCP SOCKET, PYTHON THUẦN)`; **Phần 1**: minh họa marshalling 7 kiểu dữ liệu (`None`, `bool`, `int`, `float`, `str`, `list`, `dict`) → chuỗi thẻ kiểu và số byte, server deserialization đúng từng loại; **Phần 2**: các lời gọi RPC thật qua socket tại `127.0.0.1:8200` (add → 42, report trả dict, echo, sum_list, no_args, boom('x') → server trả `ValueError: xử lý lỗi`); cuối cùng **`[HOÀN TẤT] Đã lưu log vào trace_output.log`** | `trace_output.log` |
+
+Kết quả bộ test thật (chạy `python test_rpc_stub.py`):
 
 ```text
 Ran 12 tests in 0.086s
@@ -152,4 +158,15 @@ OK
 [HOÀN TẤT] Đã lưu log vào trace_output.log
 ```
 
-Toàn bộ log TX/RX (`[CLIENT] TX id=.. | CALL .. | marshalled N bytes`, `[SKELETON] RX/TX ...`) nằm trong `trace_output.log`; kết quả test nằm trong `test_output.log`.
+- `trace_output.log`: toàn bộ log TX/RX (`[CLIENT] TX id=.. | CALL .. | marshalled N bytes`, `[SKELETON] RX/TX ...`).
+- `test_output.log`: kết quả 12 test của `test_rpc_stub.py`.
+
+## 12. Dữ liệu mẫu, file sinh ra và kết quả kiểm tra
+
+Đã chạy lại khi hoàn thiện: `python test_rpc_stub.py` → **Ran 12 tests — OK**. `python run_demo.py` đã chạy trước đó (log `trace_output.log`, ảnh `screenshots/run_demo.png`).
+
+| File | Dữ liệu mẫu | Sinh ra khi chạy | Có trên GitHub |
+| --- | --- | --- | --- |
+| `run_demo.py` | Các lời gọi cố định: `add(17, 25)`, `report(...)`, `echo("xin chào")`, `sum_list(...)`, `no_args()`, `boom("x")` (ném `ValueError: xử lý lỗi`), cùng 7 giá trị mẫu cho phần marshalling (`None`, `bool`, `int`, `float`, `str`, `list`, `dict`) | Ghi `trace_output.log` | Có |
+| `test_rpc_stub.py` | 12 ca kiểm thử marshalling/unmarshalling, gọi RPC qua socket thật (cổng ngẫu nhiên), lỗi server, method không tồn tại, tham số sai | In kết quả console | Có |
+| `trace_output.log`, `test_output.log` | — | Log lần chạy demo & log bộ test thật | Có |
